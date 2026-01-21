@@ -122,7 +122,6 @@
             $("#courseName").text($(this).data("course-name"));
             $("input[name='CourseId']", '#deleteCourseEnrollementModal').val(courseId);
 
-            console.log($(this).data("has-score") === "True")
             if ($(this).data("has-score") === "True") {
                 $("#hasScoreWarning").css("display", "block");                                                                                                                                                                    }
         })
@@ -132,31 +131,14 @@
             const courseName = $(this).data("course-name");
             const studentName = $(this).data("student-name");
             const hasScore = $(this).data("has-score");
-            
-            $("#courseAndNameLabel").text(`${courseName} - ${studentName}`);
 
+            $("#courseAndNameLabel").text(`${courseName} - ${studentName}`);
             $("input[name='CourseId']", '#editScoreModal').val(courseId);
 
-            
             if (hasScore) {
                 $("input[name='Score']", '#editScoreModal').val($(this).data("score"));
             }
-            
-            
         })
-
-        document.addEventListener('DOMContentLoaded', function () {
-            var modalElement = document.getElementById('editScoreModal');
-
-            @if (ViewData["ShowReservationModal"] is true)
-            {
-
-                <text>
-                    var modal = new bootstrap.Modal(modalElement);
-                    modal.show();
-                </text>
-            }
-        });
 
     </script>
 }
