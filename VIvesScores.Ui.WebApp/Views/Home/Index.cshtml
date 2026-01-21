@@ -1,0 +1,38 @@
+﻿@model IEnumerable<VivesScores.Models.Student>
+
+@{
+    ViewData["Title"] = "Home";
+}
+
+<div class="container mt-4">
+    <h1>Students</h1>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">
+            <text>No students found.</text>
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Birthdate</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var student in Model)
+            {
+                <tr>
+                    <td><a asp-action="Index" asp-controller="Enrollement" asp-route-studentId="@student.Id">@student.FirstName @student.LastName</a></td>
+                    <td>@student.Email</td>
+                    <td>@student.Birthdate.ToShortDateString()</td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>

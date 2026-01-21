@@ -1,0 +1,162 @@
+@model EnrollementViewModel
+
+@{
+    ViewData["Title"] = @Model.Student.FirstName + " " + @Model.Student.LastName;
+}
+
+<div class="container mt-4">
+    <div class="d-flex align-items-center justify-content-between m-4">
+        <h2>@Model.Student.FirstName @Model.Student.LastName </h2>
+        <a asp-action="Enroll" asp-route-studentId="@Model.Student.Id" class="btn btn-primary">Enroll</a>
+    </div>
+
+    @if (!Model.Student.Enrollments.Any())
+    {
+        <div class="alert alert-info">
+            <text>Student is not enrolled in any courses..</text>
+        </div>
+    }
+    else
+    {
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>Course</th>
+                <th>Score</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            @foreach (var enrollement in Model.Student.Enrollments)
+            {
+                <tr>
+                    <td>@enrollement.Course?.Name</td>
+                    @if (enrollement.Score == null)
+                    {
+                        <td data-bs-toggle="modal"
+                            data-bs-target="#editScoreModal"
+                            data-course-id="@enrollement.CourseId" data-course-name="@enrollement.Course?.Name"
+                            data-student-name="@Model.Student.FirstName @Model.Student.LastName"
+                            data-course-action="editScore" data-has-score="false" style="color: red;">No score
+                        </td>
+                    }
+                    else
+                    {
+                        <td data-bs-toggle="modal"
+                            data-bs-target="#editScoreModal"
+                            data-course-id="@enrollement.CourseId" data-course-name="@enrollement.Course?.Name"
+                            data-student-name="@Model.Student.FirstName @Model.Student.LastName"
+                            data-course-action="editScore" data-has-score="true" data-score="@enrollement.Score">@enrollement.Score</td>
+                    }
+                    <td>
+                        <button type="button" class="btn btn-danger" data-bs-toggle="modal"
+                                data-bs-target="#deleteCourseEnrollementModal"
+                                data-course-id="@enrollement.CourseId" data-course-name="@enrollement.Course?.Name"
+                                data-course-action="delete" data-has-score="@enrollement.Score.HasValue">
+                            Delete
+                        </button>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    }
+</div>
+
+@section Modals {
+    <div class="modal fade" id="deleteCourseEnrollementModal" tabindex="-1"
+         aria-labelledby="deleteCourseEnrollementModal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" id="exampleModalLabel">Remove course</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div id="hasScoreWarning" style="display: none" class="alert alert-danger">
+                        <text>The student has been given a score for this course!</text>
+                    </div>
+                    <p>Are you sure you want to remove <span id="courseName"></span> from
+                        <span>@Model.Student.FirstName @Model.Student.LastName</span>?</p>
+
+                    <form method="post" asp-action="Delete" id="deleteForm">
+                        <div class="modal-footer">
+                            <input type="hidden" name="CourseId"/>
+                            <input type="hidden" name="StudentId" value="@Model.Student.Id"/>
+
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">No</button>
+                            <button type="submit" class="btn btn-danger">Yes</button>
+                        </div>
+                    </form>
+                </div>
+
+
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="editScoreModal" tabindex="-1"
+         aria-labelledby="editScoreModal" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5">Edit Score</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+
+                <div class="modal-body">
+                    <partial model="@Model.EditScore" name="EditScoreFormPartial"/>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+}
+
+
+@section Scripts {
+    <script>
+        $("button[data-course-action='delete']").click(function () {
+            const courseId = $(this).data("course-id");
+            $("#courseName").text($(this).data("course-name"));
+            $("input[name='CourseId']", '#deleteCourseEnrollementModal').val(courseId);
+
+            console.log($(this).data("has-score") === "True")
+            if ($(this).data("has-score") === "True") {
+                $("#hasScoreWarning").css("display", "block");                                                                                                                                                                    }
+        })
+
+        $("td[data-course-action='editScore']").click(function () {
+            const courseId = $(this).data("course-id");
+            const courseName = $(this).data("course-name");
+            const studentName = $(this).data("student-name");
+            const hasScore = $(this).data("has-score");
+            
+            $("#courseAndNameLabel").text(`${courseName} - ${studentName}`);
+
+            $("input[name='CourseId']", '#editScoreModal').val(courseId);
+
+            
+            if (hasScore) {
+                $("input[name='Score']", '#editScoreModal').val($(this).data("score"));
+            }
+            
+            
+        })
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var modalElement = document.getElementById('editScoreModal');
+
+            @if (ViewData["ShowReservationModal"] is true)
+            {
+
+                <text>
+                    var modal = new bootstrap.Modal(modalElement);
+                    modal.show();
+                </text>
+            }
+        });
+
+    </script>
+}

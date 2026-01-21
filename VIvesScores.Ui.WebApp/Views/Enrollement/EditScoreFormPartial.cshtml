@@ -1,0 +1,24 @@
+@model EditScoreModel
+
+<h5 id="courseAndNameLabel"></h5>
+
+
+<div asp-validation-summary="All" class="text-danger"></div>
+
+<form asp-controller="Enrollement" asp-action="EditScore">
+
+    <div class="modal-body">
+        <input asp-for="StudentId" hidden/>
+        <input asp-for="CourseId" hidden/>
+        <div class="mb-3">
+            <label asp-for="Score" class="form-label">Enter the score</label>
+            <input asp-for="Score" class="form-control" type="number"
+                 min="0" max="20"/>
+            <span asp-validation-for="Score" class="text-danger"></span>
+        </div>
+    </div>
+    <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Edit Score</button>
+    </div>
+</form>

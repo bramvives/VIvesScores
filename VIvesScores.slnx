@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="VivesScores.Data/VivesScores.Data.csproj" />
+  <Project Path="VivesScores.Models/VivesScores.Models.csproj" />
+  <Project Path="VIvesScores.Ui.WebApp/VIvesScores.Ui.WebApp.csproj" />
+</Solution>
